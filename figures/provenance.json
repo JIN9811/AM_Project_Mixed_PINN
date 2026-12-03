@@ -1,0 +1,8 @@
+{
+  "source": "Own computed FEM and saved trained PINN arrays; no paper figure extraction.",
+  "aggregate": "Mean of the five seed prediction fields; metric tables instead average per-seed errors.",
+  "common_scales": "For each field: common FEM/legacy/full range; common absolute-error range for the two methods. No clipping or amplitude rescaling.",
+  "central_line": "Actual centroid column x/L=0.49",
+  "bands": "One sample standard deviation of the five fields, not a confidence interval.",
+  "population": "Full-field and profile figures use all 2500 centroids; primary metric tables use only 2000 held-out centroids."
+}

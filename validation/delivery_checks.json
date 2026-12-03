@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "report_pages": 17,
+  "rendered_and_visually_reviewed_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "report_renderer": "Microsoft Word COM ExportAsFixedFormat -> PyMuPDF PNG at 120 dpi",
+  "renderer_fallback_reason": "Bundled render_docx.py attempted; LibreOffice soffice.exe unavailable on Windows PATH. No LibreOffice installed or substituted.",
+  "native_word_equations": 9,
+  "figures": 10,
+  "report_tables": 22,
+  "report_docx_sha256": "9778f1f137df2db39e8aaa5b1092bc4c77128702953249071af520a46b7d7db5",
+  "report_pdf_sha256": "486921095ea42e4ef3260135de8bddb16fc9c8ac5f1c8e38c90dc109143ad5d6",
+  "unit_tests": {
+    "command": "python -m unittest test_science test_early_stopping test_checkpoint_io -v",
+    "passed": 10,
+    "failed": 0
+  },
+  "workflow_test": {
+    "command": "python test_workflow.py",
+    "passed": true,
+    "checks": [
+      "CUDA optimization",
+      "validation early stop",
+      "best-weight restoration",
+      "2000 held-out predictions",
+      "checkpoint resume"
+    ]
+  },
+  "privacy": {
+    "docx_no_local_user_path": true,
+    "private_original_documents_ignored": true,
+    "training_intermediate_checkpoints_ignored": true
+  },
+  "note": "Native OMML fractions, radicals, subscripts, integrals and Korean glyphs visually checked. Full field panels and paired differences use shared color ranges; directly comparable derived-field bar panels share y limits."
+}

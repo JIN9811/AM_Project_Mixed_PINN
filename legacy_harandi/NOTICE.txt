@@ -1,0 +1,5 @@
+The three Python implementation files are retained from AM_Project_Reproduce.
+LICENSE is also retained from that project. Its references to data/ and to
+paper_reference/ describe the source project's packaging. This repository has
+no copied paper figures. CP data is in ../source/ and its original copyright
+notice is ../source/AUTHORS_LICENSE. The root LICENSE describes this project.

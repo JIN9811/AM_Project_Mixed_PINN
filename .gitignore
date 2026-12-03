@@ -1,0 +1,33 @@
+# Python / notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+
+# Live training data, intermediate checkpoints, and machine-specific diagnostics.
+# Curated final results will be exported outside runs/ after the paired study.
+runs/
+validation_manifest.json
+validation_workflow.json
+*.log
+*.tmp
+
+# Supplied planning documents and temporary PDF renders are local working inputs.
+# The original CP data and its license remain versionable under source/.
+source/outline_review/
+source/project_outline.pdf
+source/provided_pseudocode.txt
+
+# Local configuration / operating-system files
+.env
+.env.*
+!.env.example
+Thumbs.db
+Desktop.ini
+.DS_Store
+reports/render_qa/
+reports/renderer_diagnostic.txt
+validation/clean_checkout/
+validation/*_local.json

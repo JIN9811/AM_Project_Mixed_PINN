@@ -1,0 +1,18 @@
+{
+  "nodal_reconstruction_max_error": 0.0,
+  "inclusion_elements": 250,
+  "elements": 2500,
+  "material_remap": "source 0.5/1.0 phase -> experiment 0.3/1.0",
+  "source_url": "https://github.com/phyml4e/PINNs/blob/main/Elasticity/CP.txt",
+  "source_sha256": "d08e53d4f4fe2948fe190909802d8ca51708561ae649e325be728070f9cbcc9e",
+  "scales": {
+    "T": 1.0,
+    "q": 0.3,
+    "eps": 1.0,
+    "sig": 0.7499999999999999,
+    "u": 0.23214285714285718,
+    "eM": 0.7499999999999999,
+    "eT": 0.3,
+    "c_u": 0.23214285714285718
+  }
+}

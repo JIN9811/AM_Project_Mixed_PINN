@@ -1,0 +1,10 @@
+# Tested with Python 3.11.9. Install the matching PyTorch CUDA wheel separately
+# if GPU training is required. A CPU wheel suffices for saved-model inference.
+torch==2.11.0
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.2
+psutil>=5.9,<8
+nbformat>=5.10,<6
+nbclient>=0.10,<1
+ipykernel>=6,<8

@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "code_cells_executed": 7,
+  "execution_seconds": 12.005258499644697,
+  "files_only_from_git_index": true,
+  "local_runs_directory_absent": true,
+  "local_validation_file_absent": true,
+  "result": "All 10 published models re-inferred on CPU; held-out metrics independently recomputed; all 10 figures redrawn.",
+  "notebook_sha256": "3b74baff7dec6a39f9078851d7834b065e9535f5149ebabb42e4de7526d221de"
+}

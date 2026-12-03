@@ -1,0 +1,161 @@
+Mixed PINN 무차원화 / Q4 Gauss점 실험
+최종 갱신: 2026-12-04
+상태: full / legacy_matched 각 seed 0–4, 총 10회 학습 및 최종 평가 완료
+
+1. 목적과 현재 실행 범위
+사용자가 제공한 잘린 의사코드와 'Mixed PINN 프로젝트 개요.pdf'의 full 모델을
+실행 가능한 PyTorch 코드로 복원했다. 이전 AM_Project_Reproduce 프로젝트의
+실제 모델/손실 코드로 대조군도 구성한다. 이번 실행은 full과 legacy_matched의
+5개 seed(0,1,2,3,4) 비교다. R3 PINO/FNO 실험과는 별개다.
+
+개요의 paper 재현, 개별 ablation, sequential, SI 단위계, gradient-norm,
+원형 맞춤 격자 검증은 이번 두 모델의 실행 범위에 포함하지 않았다.
+이들을 수행했다고 주장하지 않는다. 아직 구현하지 않은 full 설정을 변경하면
+오류를 발생시켜, 설정값만 바뀌고 실제 계산은 그대로인 상황을 막는다.
+
+2. 파일과 실행 순서
+config.json: 최대 학습량, 조기 종료 기준, 물성, 네트워크.
+experiment.py: CP 재료 복원, Q4 후처리, 8개 독립 MLP, full 손실.
+fem_reference.py: WSL FEniCS/DOLFIN을 사용한 실제 Q4 FEM.
+legacy_harandi/: 기존 프로젝트의 pinn.py, physics.py, jets.py 원본 복사본.
+legacy_adapter.py: 기존 학습법을 새 공통 형상/평가점에 연결.
+train.py: Adam, L-BFGS, 검증 기반 조기 종료, 체크포인트, 평가, figure.
+early_stopping.py: 검증점 분할과 조기 종료 판단.
+run_queue.py: 순차 GPU 실행. 다른 작업 대기는 --wait-for로 선택한다.
+compare.py: 완료된 paired seed만 평균/표준편차와 비교 그림 생성.
+
+학습 순서: full seed0 -> legacy_matched seed0 -> full seed1 -> ... -> legacy seed4.
+최초 실험에서는 R3 완료 후 시작했다. 공개 실행기는 R3 폴더에 의존하지 않는다.
+runs/paired_100k/queue_status.json에서 대기/학습/실패/완료를 구분할 수 있다.
+컴퓨터 종료/절전 중에는 실행되지 않는다. 종료 후 --resume으로 이어갈 수 있다.
+
+3. 공통 조건과 대조군 의미
+두 모델: CP 기반 50x50 Q4 형상, E와 k=0.3/1, nu=0.3, alpha=1, T0=0,
+8개 독립 5x40 tanh 네트워크, float32, seed0-4, Gauss 10000점,
+경계당 400점, 같은 FEM 기준해/검증 분할/최대 epoch/조기 종료 규칙.
+
+full: x/L 입력, 물리 기준 출력 스케일, 무차원 잔차,
+ux/uy/T hard Dirichlet, derived/output 모두의 자연 경계 잔차,
+3D plane-strain DEM 에너지, 기계 손실의 T stop-gradient.
+
+legacy_matched: 기존 코드의 soft BC, 2x-1 입력, 출력 스케일 없음,
+원래 authors 에너지식과 단위 가중치, 기존 mixed_loss 함수 그대로 사용.
+기존 coupled Adam의 기계 손실->열 신경망 미분도 원래 코드대로 보존한다.
+L-BFGS는 두 모델 모두 동일한 열->역학 블록 정책으로 맞춘다.
+
+이 대조군은 '기존 학습법을 공통 조건에서 재학습한 모델'이다.
+과거 저장 모델이나 과거 논문의 오차 수치를 이번 결과로 재사용하지 않는다.
+기존 프로젝트는 중심(0.60,0.35), 반경0.15의 원형을 사용했으며,
+이번 CP 픽셀 형상은 다르다. 과거 주 실험은 float64, 다른 샘플링/FEM100,
+seed42, Adam100k였으므로 저장된 수치와 직접 개선율을 계산하지 않는다.
+이번 비교는 여러 수정의 결합 효과를 평가한다. Gauss 위치 효과, 무차원화,
+hard BC 각각의 원인별 기여를 주장하려면 별도 ablation이 필요하다.
+
+4. 원문이 잘린 부분과 구현 시 보완한 부분
+Adam lr=0.001, seed=[0..4], L-BFGS lr=1, history_size=50을 선택했다.
+Adam 최대100000; L-BFGS 총 최대10000(열5000, 역학5000).
+입력은 x/L이며 full에는 임의의 Fourier/cosine 제약을 추가하지 않았다.
+변위 기준 c_u는 균질해 최대값으로 계산:
+  c_u=(1+nu)/(8(1-nu))=0.2321428571.
+개요의 약0.1은 예시이므로 이를 그대로 고정하지 않았다.
+
+3D plane strain에서 eps_zz=0이지만 elastic eps_zz=-alpha*(T-T0)다.
+U_M에는 sigma_zz*elastic eps_zz를 포함한다. 전단은 engineering gamma를 사용한다.
+기계 DEM을 온도에 대해 최소화하면 열 방정식에 없는 역방향 연성이 생기므로
+full의 기계 잔차/에너지에서 T를 detach한다. 이 비보존 joint gradient로
+strong-Wolfe L-BFGS를 하지 않고 열과 역학을 순서대로 최적화한다.
+이는 잘린 의사코드의 joint L-BFGS를 수학적으로 일관되게 보완한 선택이다.
+열/역학 DEM 에너지는 정해에서 0일 필요가 없으며 loss=0을 종료 조건으로 쓰지 않는다.
+
+5. 재료와 FEM
+source/Elasticity_CP.txt는 저자 저장소의 실제 파일이다.
+각 절점의 인접 요소 평균을 역산하여 2500 요소의 binary phase map을 복원했다.
+복원 평균 오차는 0이며 개재물 요소는250개다.
+원 파일 E=0.5/1 값은 phase 식별에만 사용하고, 계산 물성은 요청의0.3/1로 매핑했다.
+FEM은 실제 FEniCS/DOLFIN 2019.2.0.64.dev0, Q4, 요소별 상수 E,k,
+3D plane-strain 열응력 E alpha (T-T0)/(1-2nu), 열->역학 순차 해석이다.
+FEM 선형계 잔차, 열 반력 평형 및 균질 해석해 비교를 검사했다.
+각 물리량의 기준값과 원본 SHA256은 reference/material_provenance.json에 기록한다.
+source/project_outline.pdf의 출처는 사용자가 제공한 개요이며, 그 안의 문헌 주장
+전체를 이번 실행에서 독립 검증한 것은 아니다.
+
+6. 검증/시험 분리와 조기 종료
+학습: 2500 요소의 2x2 Gauss점, 총10000개. FEM 정답을 loss에 넣지 않는다.
+검증: 2500 요소 중심 중 고정 seed20261203으로 고른20%=500점.
+시험: 나머지80%=2000점. 조기 종료, 모델 선택, hyperparameter 결정에 사용하지 않는다.
+FEM 정답은 검증 모델 선택에 쓰므로 'FEM 데이터 전혀 미사용'으로 표현하지 않는다.
+이는 하나의 고정 형상 내부의 공간 분할이며, 미지 형상에 대한 일반화 시험이 아니다.
+
+검증 score = 4개 그룹 u=(ux,uy), sigma=(sxx,syy,sxy), T, q=(qx,qy)의
+상대 L2를 동일 비중 평균. 각 그룹 분모는 FEM 벡터장 L2 norm이다.
+거의0인 단일 성분의 분모가 조기 종료를 좌우하지 않도록 그룹 norm을 사용한다.
+개별8개 출력과5개 derived 출력의 지표는 최종 보고서에서 모두 보존한다.
+
+Adam: 매1000 epoch 검증/저장. 최소10000 epoch.
+best 의미 있는 개선: 이전 patience 기준 score보다 상대0.2% 이상 감소.
+최소 학습 이후10회 연속 의미 있는 개선이 없으면 Adam 종료.
+실제로 더 낮은 score는0.2% 미만 차이라도 best 모델로 보존한다.
+L-BFGS: 매100 iteration 검증, 최소500, patience10회.
+별도로 gradient tolerance1e-7, parameter change1e-9의5회 연속 정체도 종료한다.
+각 optimizer 단계 전환과 최종 평가에서는 전체 검증 최우수 모델을 복원한다.
+최대 epoch는 같아도 실제 종료 epoch는 모델/seed별로 달라질 수 있다.
+학습 시간, 실제 epoch, 검증 곡선, 종료 이유를 함께 비교해야 한다.
+이 정책은 과적합 위험을 감시하지만 모든 과적합을 수학적으로 보장해 막지는 않는다.
+
+7. 체크포인트와 평가
+latest.pt: optimizer/RNG/조기 종료 상태를 포함하여 재시작 가능.
+checkpoints/adam_*.pt: 매1000 epoch 전체 상태 보존.
+checkpoints/lbfgs_*.pt: 매100 iteration 가중치/설정 보존(큰 L-BFGS 이력은 latest에만).
+best_validation.pt: 최소 검증 score 모델.
+model_final.pt: 검증으로 선택한 최종 모델. 마지막 epoch 모델과 다를 수 있다.
+
+평가: 원래 nodes/centroids/gauss2x2 및 별도 centroids_test.
+주 비교지표는 centroids_test. 전체 centroids에는 validation이 포함된다.
+Gauss 평가점은 학습점과 같은 위치이므로 독립 시험이라고 부르지 않는다.
+절점은 동일 좌표라도 재료별로 따로 평균하여 계면 양쪽 값을 섞지 않는다.
+계면 띠2h, 바깥 경계 띠2h, 내부를 나누며 계면 분류를 우선한다.
+상대 L2(%), MAE, RMSE, 최대 절대 차이를 직접 출력/구성식 유도값 모두 보고한다.
+중앙선 그림은 x=0.50이라 가장하지 않고 실제 사용한 중심열 x=0.49를 표시한다.
+FEM/PINN field 그림은 공통 color range를 사용한다. 그림은 실제 계산 배열에서 생성한다.
+최종 평균/표준편차는 완료된 같은 seed의 쌍만 사용하며 n=1의 표준편차를0으로 꾸미지 않는다.
+개선율은100*(legacy-full)/legacy로 정의하며 음수(악화)도 삭제하지 않는다.
+
+8. 현재 검증 결과와 해석 한계
+test_science.py: CP 정확복원, spatial derivative, hard BC, 3D energy derivative,
+Q4 linear patch, one-way gradient 검증.
+test_early_stopping.py: validation/test 비중복, warmup/patience, group metric 검증.
+test_workflow.py: 실제 CUDA 학습을 짧게 돌려 조기 종료, 최우수 모델 복원,
+2000개 시험점 평가, 저장 상태 재시작 검증.
+runs/smoke*와 validation_workflow*는 실행 검증용이며 성능 향상의 증거가 아니다.
+로컬 원시 실행은 runs/paired_100k, 공개 최종 결과는 results/paired_final에서 확인한다.
+
+9. 2026-12-03 17:04 저장 오류 복구
+full seed0의9000 epoch 검증 후, Windows의 상태 파일 읽기와 원자적 교체가
+겹치면서 PermissionError가 발생했다. 일시적인 읽기 잠금에 대해 최대10초 동안
+재시도하도록 JSON/모델 저장을 보완했다. 실제 Windows 파일 핸들로 같은 오류를
+재현한 두 회귀검사를 추가했고, 기존8개 검사와 함께10개 모두 통과했다.
+완전한 optimizer/RNG 상태가 저장된8000 epoch부터 재개했다.
+중단 직전 로그와9000 epoch best 모델은 full_seed0/recovery/에 보존했다.
+주 곡선에서는8000 이후의 중단 구간을 분리하여 재계산 구간과 중복되지 않게 했다.
+이 변경은 파일 저장 처리이며 물리 수식, 설정값, 조기 종료 기준을 변경하지 않았다.
+
+
+10. 최종 결과와 공개 재현
+총 10회가 완료되었으며 최종 가중치는 각 검증 최우수 모델과 정확히 같다.
+2000개 시험점에서 4그룹 상대 L2 평균은 대조군 3.9472486%, 새 모델 3.1361715%.
+5개 seed 평균 기준 감소율은 20.5479%이다. 표준편차는 각각0.3041304%,0.1383142%.
+온도 그룹86.1310%, 변위38.6901%, 응력11.5043%, 열유속3.3524% 감소.
+직접 qy는1.0136% 수준 악화. 계면 그룹 평균은8.6913% 감소에 그쳤다.
+개별 수치의 정밀한 값은 results/study_summary.json과 comparison/summary.csv가 기준이다.
+
+누적 시간: 대조군80.9673±18.9560분, 새 모델55.0364±11.1482분.
+검증/저장 포함, full seed0의 재계산60.919943초와 중단 대기 제외.
+GPU 부하를 통제한 순수 속도 비교가 아니며, 실제 종료량도 다르다.
+
+보고서: reports/Mixed_PINN_Final_Report_KO.docx 및 PDF.
+Notebook: Reproduce_Comparison.ipynb. 기본값은 CPU 저장모델 재추론 및 그림 생성.
+공개 코드에는 고정 개인 경로나 R3 폴더 의존성이 없다.
+results/는 최종 가중치, 평가 배열/CSV, 구조화된 이력과 학습 당시 source hash를 보존한다.
+runs/는 로컬 중간 체크포인트와 원시 로그이며 업로드하지 않는다.
+단위의 길이/열유속 SI 환산은 검증하지 않았다. ℓ0 및 q0의 benchmark 기준으로 해석한다.
+여러 변경의 결합 실험이다. 단독 ablation, SI 불변성, FNO/PINO 일반화는 수행하지 않았다.

@@ -1,0 +1,30 @@
+{
+  "experiment": "mixed_pinn_scaled_dem_v1",
+  "units": "paper",
+  "L": 1.0, "nu": 0.3, "alpha": 1.0, "T0": 0.0,
+  "E_mat": 0.3, "E_inc": 1.0, "k_mat": 0.3, "k_inc": 1.0,
+  "T_left": 1.0, "T_right": 0.0,
+  "scale_io": true, "weighting": "nondim", "hard_bc": true,
+  "energy_M": "dem", "energy_T": "dem", "thermal_stress": "3D",
+  "training": "coupled_one_way_adam_then_block_lbfgs",
+  "mesh_n": 50, "train_set": "gauss2x2", "node_E_rule": "elem",
+  "eval_sets": ["nodes", "centroids", "gauss2x2"],
+  "width": 40, "layers": 5, "act": "tanh",
+  "adam_steps": 100000, "lbfgs_steps": 10000,
+  "lbfgs_thermal_steps": 5000, "lbfgs_mechanical_steps": 5000,
+  "lr": 0.001, "lbfgs_lr": 1.0,
+  "seeds": [0, 1, 2, 3, 4],
+  "dtype": "float32", "threads": 2,
+  "boundary_points_per_edge": 400, "log_every": 100,
+  "checkpoint_every": 1000, "lbfgs_checkpoint_every": 100,
+  "chunk_size": 10000,
+  "lbfgs_history_size": 50,
+  "lbfgs_tolerance_grad": 1e-7, "lbfgs_tolerance_change": 1e-9,
+  "early_stopping": {
+    "enabled": true, "validation_fraction": 0.2, "split_seed": 20261203,
+    "adam_min_steps": 10000, "adam_patience_evaluations": 10,
+    "lbfgs_min_steps": 500, "lbfgs_patience_evaluations": 10,
+    "relative_min_delta": 0.002,
+    "metric": "mean_relative_L2_of_groups_u_sigma_T_q_on_validation_centroids"
+  }
+}

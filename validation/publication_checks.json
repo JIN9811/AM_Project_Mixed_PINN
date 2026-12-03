@@ -1,0 +1,99 @@
+{
+  "passed": true,
+  "checked_at": "2026-12-04T04:27:06.765980+09:00",
+  "runs": [
+    {
+      "run": "legacy_matched_seed0",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 2.2737367544323206e-13,
+      "cpu_prediction_max_abs_difference": 1.6689300537109375e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 3.9599930753909183
+    },
+    {
+      "run": "full_seed0",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 1.4210854715202004e-14,
+      "cpu_prediction_max_abs_difference": 2.86102294921875e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 2.8904679763268826
+    },
+    {
+      "run": "legacy_matched_seed1",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 2.2737367544323206e-13,
+      "cpu_prediction_max_abs_difference": 1.1026859283447266e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 3.4810954170934045
+    },
+    {
+      "run": "full_seed1",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 2.1316282072803006e-14,
+      "cpu_prediction_max_abs_difference": 4.76837158203125e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 2.8024521406900895
+    },
+    {
+      "run": "legacy_matched_seed2",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 2.2737367544323206e-13,
+      "cpu_prediction_max_abs_difference": 2.086162567138672e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 4.0685658294402325
+    },
+    {
+      "run": "full_seed2",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 2.1316282072803006e-14,
+      "cpu_prediction_max_abs_difference": 2.0265579223632812e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 2.858192140682123
+    },
+    {
+      "run": "legacy_matched_seed3",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 2.2737367544323206e-13,
+      "cpu_prediction_max_abs_difference": 2.562999725341797e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 3.3836942602723257
+    },
+    {
+      "run": "full_seed3",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 5.684341886080802e-14,
+      "cpu_prediction_max_abs_difference": 4.202127456665039e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 3.054198932808655
+    },
+    {
+      "run": "legacy_matched_seed4",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 2.2737367544323206e-13,
+      "cpu_prediction_max_abs_difference": 1.4007091522216797e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 3.476398760226111
+    },
+    {
+      "run": "full_seed4",
+      "metric_rows": 208,
+      "max_metric_abs_difference": 1.4210854715202004e-14,
+      "cpu_prediction_max_abs_difference": 6.079673767089844e-06,
+      "restored_best_weights_exact": true,
+      "validation_recomputed_percent": 2.589967585437793
+    }
+  ],
+  "paired_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "validation_test_disjoint": true,
+  "partition_complete": true,
+  "same_coordinates_material_and_reference": true,
+  "metric_rows_checked": 2080,
+  "reference_sha256": "b9f3d39e4b6c6d74e0eec1860bb22197fbb64d4e257b3c41c458688a0aa5da7c",
+  "source_code_version": "Training source hashes are preserved per-run in manifest.json; packaging changes do not retrain models."
+}

@@ -1,0 +1,41 @@
+{
+  "status": "completed",
+  "phase": "complete",
+  "seed": 3,
+  "device": "cuda",
+  "started": "2026-12-04T00:31:57+09:00",
+  "completed": "2026-12-04T01:45:05+09:00",
+  "elapsed_seconds": 4388.707806200255,
+  "adam_actual_steps": 66000,
+  "adam_stop_reason": "validation_patience",
+  "adam_selected_checkpoint": {
+    "phase": "adam",
+    "step": 56000,
+    "validation_score_percent": 3.625842508905254
+  },
+  "lbfgs_T": {
+    "actual_steps": 6,
+    "maximum_steps": 5000,
+    "stop_reason": "five_stagnant_updates",
+    "selected_checkpoint": {
+      "phase": "lbfgs_T",
+      "step": 6,
+      "validation_score_percent": 3.618083580245426
+    }
+  },
+  "lbfgs_M": {
+    "actual_steps": 113,
+    "maximum_steps": 5000,
+    "stop_reason": "five_stagnant_updates",
+    "selected_checkpoint": {
+      "phase": "lbfgs_M",
+      "step": 100,
+      "validation_score_percent": 3.3836936166218523
+    }
+  },
+  "selected_final_checkpoint": {
+    "phase": "lbfgs_M",
+    "step": 100,
+    "validation_score_percent": 3.3836936166218523
+  }
+}

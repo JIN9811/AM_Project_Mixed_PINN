@@ -1,0 +1,33 @@
+{
+  "heterogeneous": {
+    "fenics_version": "2019.2.0.64.dev0",
+    "elements": 2500,
+    "nodes": 2601,
+    "thermal_relative_residual": 4.179128008887825e-16,
+    "mechanical_relative_residual": 2.0036805768306566e-14,
+    "heat_left_reaction": 0.334621561711373,
+    "heat_right_reaction": -0.3346215617113549,
+    "heat_balance": 1.8096635301390052e-14,
+    "seconds": 0.059860686000000385,
+    "quadrature_degree": 3,
+    "thermal_stress": "3D plane strain E alpha (T-T0)/(1-2 nu)",
+    "reference": "FEniCS Q4, elementwise-constant material; raw Q4 derivatives at evaluation points"
+  },
+  "homogeneous_patch": {
+    "fenics_version": "2019.2.0.64.dev0",
+    "elements": 100,
+    "nodes": 121,
+    "thermal_relative_residual": 1.0777608109432498e-16,
+    "mechanical_relative_residual": 3.2756763350846368e-15,
+    "heat_left_reaction": 0.29999999999999866,
+    "heat_right_reaction": -0.30000000000000027,
+    "heat_balance": -1.609823385706477e-15,
+    "seconds": 1.8027737629999998,
+    "quadrature_degree": 3,
+    "thermal_stress": "3D plane strain E alpha (T-T0)/(1-2 nu)",
+    "reference": "FEniCS Q4, elementwise-constant material; raw Q4 derivatives at evaluation points",
+    "T_exact_max_error": 1.1102230246251565e-15,
+    "ux_exact_nodal_max_error": 2.498001805406602e-16,
+    "uy_exact_max_error": 1.5239992889158267e-16
+  }
+}
