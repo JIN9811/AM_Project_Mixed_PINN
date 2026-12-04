@@ -111,16 +111,22 @@ table(['Region','Legacy group mean (%)','Full group mean (%)','Reduction (%)'],[
 ''')
 md('''## 4. 논문용 그림 재생성
 
-아래 그림은 저장된 수치 배열에서 다시 그린다. 원논문 이미지를 가져온 것이 아니다.
+아래 20종 중 절차도는 실행 코드를, 나머지 수치 그림은 저장된 배열과 이력을 사용한다. 원논문 이미지를 가져온 것이 아니다.
 장 그림은 5개 seed의 **평균 예측장**이며 수치 표는 **seed별 오차의 평균**이다. 두 평균은 서로 다른 연산이다.
 FEM/두 방법은 물리량별 공통 색상 범위를, 두 차이 그림은 공통 차이 범위를 사용한다.
 단면은 실제 요소 중심 열인 $x/L=0.49$이다. 음영은 예측장의 seed 표본 표준편차이다.
 ''')
 code('''make_figures()
-for name in ('geometry_and_split','test_group_comparison','validation_convergence',
+for name in ('study_workflow','mesh_sampling_detail','geometry_and_split','test_group_comparison',
+             'component_seed_pairs','regional_improvement','validation_convergence','loss_components','cost_and_restoration',
              'fields_displacement','fields_normal_stress','fields_shear_temperature','fields_heat_flux',
-             'profiles_mechanical','profiles_remaining','direct_vs_derived'):
+             'interface_signed_difference','seed_spatial_variability','profiles_mechanical','profiles_remaining',
+             'direct_vs_derived','constitutive_consistency','fem_prediction_scatter'):
     display(Image(filename=str(ROOT/'figures'/f'{name}.png'),width=850))
+''')
+md('''추가 진단의 정의: seed 공간 편차는 신뢰구간이 아니며, 직접–유도 불일치는 FEM 오차와 별개다.
+손실 항은 seed 0의 Adam 이력이고 방법 간 스케일이 다르다. 계면 확대는 두 방법에 같은 영역·색상 범위를 적용한다.
+상세 출처: `figures/extended_provenance.json`, 수치: `results/figure_diagnostics.json`.
 ''')
 md('''## 5. 실제 종료량과 선택 모델
 

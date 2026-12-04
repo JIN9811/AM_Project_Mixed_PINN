@@ -5,6 +5,7 @@ PDF export is a separate rendering step; see reports/README.txt.
 """
 from pathlib import Path
 import json
+import re
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -18,6 +19,8 @@ S=json.loads((ROOT/'results/study_summary.json').read_text(encoding='utf-8'))
 ROWS=json.loads((ROOT/'results/paired_final/comparison/summary.json').read_text(encoding='utf-8'))['rows']
 FEM=json.loads((ROOT/'reference/fem_diagnostics.json').read_text(encoding='utf-8'))
 AUDIT=json.loads((ROOT/'validation/publication_checks.json').read_text(encoding='utf-8'))
+DIAGNOSTICS=json.loads((ROOT/'results/figure_diagnostics.json').read_text(encoding='utf-8'))
+FIGURE_NUMBER=0
 DOC=Document()
 SEC=DOC.sections[0]
 SEC.page_width=Cm(21); SEC.page_height=Cm(29.7)
@@ -65,6 +68,10 @@ def h(text,page=False,level=1):
     for run in par.runs:font(run,13 if level==1 else 11,True)
     return par
 def cap(text):
+    global FIGURE_NUMBER
+    if re.match(r'^그림 \d+\.',text):
+        FIGURE_NUMBER+=1
+        text=re.sub(r'^그림 \d+\.',f'그림 {FIGURE_NUMBER}.',text)
     par=p(text,8.5);par.paragraph_format.line_spacing=1.1;par.paragraph_format.space_after=Pt(5)
     return par
 def pic(name,width=6.55):
@@ -159,7 +166,7 @@ def field_table(fields,number):
 title=DOC.add_paragraph('무차원화와 강한 경계조건을 적용한\n혼합 PINN의 열–기계 해석 비교',style='Title')
 for run in title.runs:font(run,18,True)
 p('공통 조건 대조군과 FEM 기준해를 이용한 5-seed 최종 실험',11)
-p('최종 평가일: 2026년 12월 4일   ·   full 5회 / legacy_matched 5회',9)
+p('최종 평가일: 2026년 12월 4일   ·   full 5회 / legacy_matched 5회   ·   그림 보강판',9)
 h('요약')
 p('단위 정사각형 이종재료의 정상 열전도–평면변형률 문제에서 무차원화, 입출력 스케일링, 강한 Dirichlet 조건 및 에너지 최소화를 결합한 혼합 PINN을 평가하였다. 대조군은 이전 프로젝트의 실제 코드를 같은 형상·물성·표본점·학습 예산에서 재학습한 모델이다. FEniCS/DOLFIN으로 구한 50×50 Q4 FEM 해를 기준으로, 모델 선택에 사용하지 않은 요소 중심 2,000점에서 비교하였다.')
 p('5개 seed 평균의 네 물리량 그룹 상대 L² 요약값은 대조군 3.947%에서 새 모델 3.136%로 20.55% 감소하였다. 온도와 변위의 개선이 컸고 열유속과 계면 영역의 개선은 제한적이었다. 직접 출력 qᵧ는 평균적으로 1.01% 악화되었다. 이 결과는 여러 수정의 결합 효과이며, 개별 구성요소의 인과 효과나 미지 형상 일반화의 증거는 아니다.')
@@ -169,7 +176,7 @@ table(['그룹','대조군 (%)','새 모델 (%)','개선율 (%)'],[
     [{'u':'변위 u','sigma':'응력 σ','T':'온도 T','q':'열유속 q','mean_group':'4개 그룹 평균'}[r['group']],
      f"{r['legacy_matched_mean']:.3f} ± {r['legacy_matched_std']:.3f}",f"{r['full_mean']:.3f} ± {r['full_std']:.3f}",f"{r['reduction_percent']:.2f}"] for r in gr], [4.2,4.6,4.6,4.0],9)
 pic('test_group_comparison',6.4)
-cap('그림 1. 직접 출력의 그룹별 시험 지표와 seed별 대응 비교. 연결선은 동일 seed의 두 방법을 나타낸다. 모든 그림은 본 프로젝트의 FEM·학습 예측 배열에서 새로 작성하였다.')
+cap('그림 1. 직접 출력의 그룹별 시험 지표와 seed별 대응 비교. 연결선은 동일 seed의 두 방법을 나타낸다. 수치 그림은 본 프로젝트의 계산 배열과 학습 이력에서 새로 작성하였다.')
 
 # 2 — Given versus selected, explicitly scoped to supplied proposal.
 h('1. 문제 설정과 계산 조건',True)
@@ -185,6 +192,14 @@ p('50×50 격자는 개요의 FEM 설정과 CP 픽셀 재료를 그대로 대응
 p('변당 400점은 네 변의 자연 경계조건을 균일하게 표본화하기 위한 구현 선택이다. GPU float32와 내부점 전체 배치는 학습 비용을 고려한 선택이며, float64 또는 경계 표본 수에 대한 수렴성 검증은 수행하지 않았다. α=1은 수치 benchmark 조건이므로 실제 재료의 물성으로 해석하지 않는다.')
 cap('표 3. 실제 사용 소프트웨어와 장치.')
 table(['구성','실행 환경'],[['FEM','FEniCS/DOLFIN 2019.2.0.64.dev0 (WSL Ubuntu)'],['PINN','Python 3.11.9 / PyTorch 2.11.0+cu128'],['배열 / 그림','NumPy 2.4.6 / Matplotlib 3.11.2'],['GPU','NVIDIA GeForce RTX 3090']], [4.0,13.4],9)
+
+h('1.1 해석 절차와 공간 표본의 구성',True)
+pic('study_workflow',6.6)
+cap('그림 0. 실제 구현의 해석·학습·평가 절차도. FEM 값은 검증과 시험에 공급되며, 학습 손실은 물리식으로 구성된다. 검증점으로 종료 시점과 가중치를 선택한 뒤 시험점에서 최종 성능을 평가하였다.')
+p('FEM 기준해, 물리식 학습점, 검증점 및 시험점의 역할을 구별하였다. 최종 모델은 optimizer의 마지막 상태가 아니라 검증으로 선택한 상태이다. 이 절차 때문에 저장된 최우수 모델과 마지막 update를 구분하여 비교해야 한다.')
+pic('mesh_sampling_detail',6.45)
+cap('그림 0. 실제 픽셀 격자와 계면 부근의 표본점 확대. 작은 점은 학습 Gauss점, ×는 검증 중심점, +는 시험 중심점이다. 빨간 사각형은 확대 범위이며 흰 선은 Q4 요소 경계이다.')
+p('Gauss점은 각 요소 내부에 있어 요소 물성을 모호하지 않게 부여할 수 있다. 요소 중심은 다른 좌표에서 평가하는 데 사용하지만 동일한 형상과 주변 재료를 공유한다. 따라서 위치 비중복은 새 형상 일반화의 검증과 같지 않다. 두 방법에 같은 Gauss점과 중심점 분할을 적용한 조건도 그림에서 확인할 수 있다.',9.5)
 
 # 3 — Equations: native OMML, not escaped TeX text.
 h('2. 혼합 정식화와 무차원화',True)
@@ -224,7 +239,7 @@ cap('그림 2. CP 기반 픽셀 형상, 검증·시험 분할 및 영역 분류.
 eq([sub('E','g'),mr(' = 100 '),sqrt([frac([summation([sub('w','i'),norm2('g,i')])],[summation([sub('w','i'),norm2('g,i',False)])])]),mr(',     S = '),frac([sub('E','u'),mr('+'),sub('E','σ'),mr('+'),sub('E','T'),mr('+'),sub('E','q')],[mr('4')])],'7')
 eq([mr('RMSE = '),sqrt([frac([summation([sub('w','i'),power([mr('('),hatf('i'),mr(' − '),reff('i'),mr(')')],2)])],[summation([sub('w','i')])])]),mr(',     MAE = '),frac([summation([sub('w','i'),mr('|'),hatf('i'),mr(' − '),reff('i'),mr('|')])],[summation([sub('w','i')])])],'8')
 eq([mr('개선율 = 100 × '),frac([mr('대조군 평균 − 새 모델 평균')],[mr('대조군 평균')]),mr('   [%]')],'9')
-p('그룹은 u=(uₓ,uᵧ), σ=(σₓₓ,σᵧᵧ,σₓᵧ), T, q=(qₓ,qᵧ)이며, 단일 성분 상대 L²도 식 (7)과 같은 정의로 계산한다. 주 지표는 고정 시험점 2,000개, 그림은 전체 요소 중심 2,500개를 사용한다. 전체 중심·절점·Gauss점은 보조 자료이며 Gauss 평가는 학습점과 위치가 같다. 영역별 지표는 각 영역의 FEM norm으로 다시 정규화하므로 전체 지표의 단순 가중합이 아니다.',9.5)
+p('그룹은 u=(uₓ,uᵧ), σ=(σₓₓ,σᵧᵧ,σₓᵧ), T, q=(qₓ,qᵧ)이며, 단일 성분 상대 L²도 식 (7)과 같은 정의로 계산한다. 주 지표와 산점도는 고정 시험점 2,000개, 전체 장·단면 그림은 요소 중심 2,500개를 사용한다. 전체 중심·절점·Gauss점은 보조 자료이며 Gauss 평가는 학습점과 위치가 같다. 영역별 지표는 각 영역의 FEM norm으로 다시 정규화하므로 전체 지표의 단순 가중합이 아니다.',9.5)
 
 # 6 — All direct fields and regions.
 h('5. 최종 시험 결과',True)
@@ -240,6 +255,14 @@ p('계면 띠의 요약값은 8.978%에서 8.197%로 8.69% 감소하였다. 외�
 p('물성 불연속과 픽셀 모서리에서 FEM 미분장의 급격한 변화, 매끄러운 tanh 출력의 표현 제약, 손실 항 간의 절충은 잔여 차이에 대한 가능한 설명이다. 개별 요인을 분리한 실험과 격자 수렴 검증이 없으므로 어느 하나를 확정 원인으로 단정하지 않는다.')
 p('표의 성능값은 각 seed에서 먼저 계산한 지표를 평균한 것이다. 이후 장 그림은 seed별 예측장을 먼저 평균하여 그린다. 평균장의 차이는 seed별 차이 평균보다 작아질 수 있으므로 그림의 색과 표의 숫자를 같은 연산으로 해석하지 않아야 한다.',9.5)
 
+h('5.1 반복 실험과 영역별 개선의 분포',True)
+pic('component_seed_pairs',6.6)
+cap('그림 0. 직접 출력 8개 성분의 seed별 대응 비교. 각 패널에 5개 seed를 모두 표시했고 연결선은 같은 seed를 나타낸다. 상대 L²는 독립 시험점에서 계산하였다. 각 성분의 수직축 범위는 다르므로 패널 사이의 높이 자체를 비교하지 않는다.')
+pic('regional_improvement',6.5)
+cap('그림 0. 13개 출력과 네 영역의 상대 L² 평균 감소율 (%). 0을 중심으로 대칭인 색상 범위를 사용한다. 양수는 개선, 음수는 악화이며 수평선 아래는 구성식 유도 출력이다. 영역마다 FEM 분모가 다르다.')
+counts=DIAGNOSTICS['component_pairs']
+p(f'그룹 평균의 개선과 성분별 반복성을 구별할 필요가 있다. 예를 들어 qᵧ 직접 출력은 5개 대응 seed 중 {counts["qy"]["improved_pairs"]}개에서 상대 L²가 낮아졌다. 영역별 그림은 전체 평균에서 드러나지 않는 계면·외곽 경계의 차이와 악화 항목을 함께 보여준다. 색은 감소율이며 실제 차이의 단위와 크기는 표 8 및 부록 A에서 확인한다.',9.5)
+
 # 7 — Processing figure and actual selected checkpoints.
 h('6. 학습 과정과 최우수 모델 복원',True)
 pic('validation_convergence',6.4)
@@ -252,6 +275,14 @@ table(['방법','seed','Adam','LBF T/M','최종 선택','분','시험 S (%)'],[
 p('새 모델 seed 1–4의 역학 L-BFGS에서는 검증값이 크게 증가하여 이전 최우수 가중치를 복원했다. 이는 추가 최적화가 항상 정확도를 높이지 않음을 보여준다. 최종 모델 10개 모두가 최우수 체크포인트와 정확히 같은 가중치임을 검사하였다. 마지막 status의 순간 검증값을 최종 성능으로 사용하지 않았다.',9)
 p('누적 시간은 대조군 80.97±18.96분, 새 모델 55.04±11.15분으로 평균 32.03% 감소했다. 검증·저장 시간이 포함되고 GPU 부하가 통제되지 않았으므로 순수 계산 속도 향상으로 단정하지 않는다. full seed 0의 파일 잠금 복구에서 재계산한 1,000 update(60.92초)와 중단 대기는 위 누적 시간에서 제외하였다.',9)
 
+h('6.1 손실 항의 수렴과 체크포인트 선택',True)
+pic('loss_components',5.95)
+cap('그림 0. seed 0의 Adam 손실 항 이력. 대표 seed는 성능에 따라 고르지 않고 번호 0으로 고정하였다. 두 방법은 잔차 정규화와 에너지 정의가 달라 열 사이의 손실 높이를 정확도 비교로 사용하지 않는다. 새 모델의 Dirichlet 조건은 hard constraint이므로 해당 penalty 곡선이 없다.')
+p('평형·연결·경계 잔차와 에너지 항의 변화 속도를 구분해서 볼 수 있다. 에너지 최소값이 0일 필요는 없으며, 특정 손실이 먼저 작아지는 사실만으로 그 항이 불필요하다고 결론낼 수 없다. 전체 seed의 정확도 변화는 공통 검증 지표로 확인해야 한다.',9.5)
+pic('cost_and_restoration',6.1)
+cap('그림 0. 왼쪽: seed별 누적 시간과 최종 시험 지표. 오른쪽: 마지막 원시 검증값(×)과 복원된 선택 모델(●). 빨강은 대조군, 파랑은 새 모델이며 오른쪽은 로그축이다. 좌우는 각각 시험·검증 지표이므로 구분하여 읽어야 한다.')
+p('시간–정확도 그림은 실제 수행량에서의 결과를 제시한다. 별도의 통제된 속도 실험은 아니다. 마지막 원시 검증값보다 선택 모델의 값이 낮은 실행은 조기 종료와 복원이 최종 평가에 실제 영향을 주었음을 보여준다. 이 관찰을 추가 학습의 악화 원인이 반드시 과적합이라는 증거로 해석하지 않는다.',9.5)
+
 # 8–11 — Each field-map page ends with its numerical table.
 fieldpages=[('7.1 변위장','fields_displacement',['ux','uy'],'4','11'),
             ('7.2 수직 응력장','fields_normal_stress',['sxx','syy'],'5','12'),
@@ -262,6 +293,16 @@ for title,name,fields,fnum,tnum in fieldpages:
     pic(name,6.25)
     cap(f'그림 {fnum}. FEM과 두 방법의 5-seed 평균장 및 절대 차이. 각 물리량의 세 장은 공통 색상 범위를, 두 차이 지도는 공통 차이 범위를 사용한다. 전체 2,500개 중심점이며 아래 표는 독립 시험점이다.')
     field_table(fields,tnum)
+
+h('7.5 계면 확대와 부호가 있는 차이',True)
+pic('interface_signed_difference',5.5)
+cap('그림 0. 개재물 경계 상자를 2h 확장한 범위의 부호 있는 차이. 각 행은 σₓₓ, σₓᵧ, qₓ, qᵧ이며 왼쪽은 대조군, 오른쪽은 새 모델이다. 값은 5-seed 평균 예측장−FEM이다. 검은 선은 실제 픽셀 계면이며 각 행의 두 방법은 공통 대칭 색상 범위를 사용한다.')
+p('절대 차이 지도에서는 양·음의 편차가 구별되지 않는다. 확대 그림은 계면 양쪽에서 편차의 방향이 바뀌는지, 급격한 FEM 변화가 신경망에서 완만하게 나타나는지를 살펴보기 위한 것이다. 확대 창과 범위는 두 방법에 동일하게 적용하였다. 픽셀 모서리의 영향과 신경망 근사 오차를 분리하려면 추가 FEM 격자 연구가 필요하다.',9.5)
+
+h('7.6 초기화에 따른 장의 변동',True)
+pic('seed_spatial_variability',5.5)
+cap('그림 0. uₓ, T, σₓᵧ, qᵧ의 위치별 seed 표본 표준편차. 왼쪽은 대조군, 오른쪽은 새 모델이며 같은 물리량은 공통 색상 범위이다. 검은 선은 물성 계면이다. 이 값은 FEM 오차나 통계적 신뢰구간이 아니다.')
+p('평균 예측장만으로는 초기화에 따른 변동이 어디에 집중되는지 알기 어렵다. 표준편차가 작아도 공통적인 편향이 남을 수 있으므로 이 그림은 반복성의 보조 진단으로 사용한다. 최종 정확도는 FEM과의 차이로 별도 판단하고, 표준편차를 보정된 예측 불확실성으로 해석하지 않는다.',9.5)
 
 # 12–13 — Profiles and interpretation.
 h('8.1 중앙부 단면: 변위와 수직 응력',True)
@@ -291,6 +332,16 @@ p('유도 열유속 qₓ(T), qᵧ(T)의 상대 L² 평균은 각각 61.63%, 66.2
 p('유도 전단응력의 상대 L² 평균은 42.792%에서 25.726%로 39.88% 감소했지만, 직접 출력 전단응력은 48.224%에서 38.885%로 19.37% 감소했다. 이 차이는 구성식 연결의 잔여 불일치가 해소되지 않았음을 보여준다. 직접·유도값의 차이 자체를 줄이는 후속 손실 설계도 검토할 수 있으나 별도 실험으로 검증해야 한다.')
 p('여기까지 8개 직접 출력과 5개 유도 출력 총 13개 정의를 모두 평가하였다. 동일 지표를 전체·계면·외곽 경계·내부 및 보조 평가점에서도 계산했으며 전체 결과는 공개 CSV에 보존하였다.',9.5)
 
+h('9.1 출력 간 일치도와 FEM 대응 관계',True)
+pic('constitutive_consistency',5.3)
+cap('그림 0. 직접 출력과 유도 출력 사이의 위치별 불일치. 위는 (σₓₓ,σᵧᵧ,σₓᵧ), 아래는 (qₓ,qᵧ)이며 왼쪽은 대조군, 오른쪽은 새 모델이다. 각 위치에서 성분 차이의 제곱합을 seed에 대해 평균한 뒤 제곱근을 취했다. 응력은 세 성분의 비가중 norm이며 텐서 Frobenius norm은 아니다.')
+pic('fem_prediction_scatter',6.25)
+cap('그림 0. 시험점 2,000개에서 FEM과 5-seed 평균 예측장의 대응. 빨강은 대조군, 파랑은 새 모델, 검은 점선은 일치선이다. 각 패널의 x·y 범위와 축 비율은 같으며 회귀선이나 진폭 보정을 적용하지 않았다. 평균장 산점도와 seed별 오차 평균은 다른 연산이다.')
+cs=DIAGNOSTICS['consistency']
+stress_change=100*(cs['stress']['full']['mean_RMS']/cs['stress']['legacy_matched']['mean_RMS']-1)
+flux_change=100*(1-cs['flux']['full']['mean_RMS']/cs['flux']['legacy_matched']['mean_RMS'])
+p(f'시험점의 직접–유도 불일치 RMS 평균은 응력에서 {cs["stress"]["legacy_matched"]["mean_RMS"]:.5f}→{cs["stress"]["full"]["mean_RMS"]:.5f} GPa로 {stress_change:.2f}% 증가했고, 열유속에서는 {cs["flux"]["legacy_matched"]["mean_RMS"]:.5f}→{cs["flux"]["full"]["mean_RMS"]:.5f} q₀로 {flux_change:.2f}% 감소했다. 이는 FEM 오차와 별개의 연결 조건 지표이다. 서로 일치하는 두 출력이 함께 편향될 수도 있으므로 FEM 대응 관계와 함께 판단한다.',9.3)
+
 # 15 — Limits and actionable research agenda.
 h('10. 결론과 후속 검증',True)
 p('공통 조건으로 재학습한 대조군에 비해 새 모델은 평균적인 변위·온도 일치도와 최종 그룹 지표를 개선하였다. 다만 직접 출력 열유속의 개선은 작고, 계면 띠와 일부 부차 성분에 차이가 남았다. 따라서 이번 결과는 결합 모델의 유효한 개선 사례로 평가하되, 원논문 수치의 완전 재현이나 계면 문제의 해결로 확대해서 해석하지 않는다.')
@@ -303,7 +354,7 @@ table(['우선순위','검증 내용','판단 기준'],[['1','계면 표현 및 
 p('우선 계면 오차를 줄이는 실험을 수행하고, 그 다음 변경 요소를 하나씩 분리하는 것이 현재 결과와 가장 직접적으로 연결된다. 기존 신경망 구조를 그대로 사용한 대조군과 개선 모델을 동일한 시험점에서 평가해야 평가 방식 변경과 실제 학습 개선을 구분할 수 있다.')
 h('10.3 재현과 자료 출처',level=2)
 p('Reproduce_Comparison.ipynb는 공개 가중치 10개를 CPU로 다시 추론하고 시험 지표와 그림을 생성한다. 전체 학습은 선택적으로 GPU에서 실행한다. 원시 중간 체크포인트는 로컬 runs/에 보존하고 공개 저장소에는 최종 모델·평가 배열·구조화된 학습 이력과 요약을 제공한다.')
-p('재료 자료는 phyml4e/PINNs의 Elasticity/CP.txt에서 왔으며 원본 SHA-256과 MIT 고지문을 보존하였다. 이전 구현 파일은 AM_Project_Reproduce의 실제 코드를 사용했다. 본문 그림은 모두 이번 계산 결과이며 원논문 figure를 전재하지 않았다. 전달받은 개요 PDF와 잘린 의사코드 원문은 공개 대상에서 제외하였다.',9.5)
+p('재료 자료는 phyml4e/PINNs의 Elasticity/CP.txt에서 왔으며 원본 SHA-256과 MIT 고지문을 보존하였다. 이전 구현 파일은 AM_Project_Reproduce의 실제 코드를 사용했다. 수치 그림은 본 계산 결과·학습 이력이며 절차도는 실제 구현을 나타낸다. 원논문 figure를 전재하지 않았다. 전달받은 개요 PDF와 잘린 의사코드 원문은 공개 대상에서 제외하였다.',9.5)
 
 # 16 — Absolute diagnostics without hiding weak components.
 h('부록 A. 모든 성분의 절대 차이',True)
@@ -329,4 +380,4 @@ p('재료 출처: https://github.com/phyml4e/PINNs/blob/main/Elasticity/CP.txt\n
 
 path=OUT/'Mixed_PINN_Final_Report_KO.docx'
 DOC.save(path)
-print(path.name, 'paragraphs=',len(DOC.paragraphs),'tables=',len(DOC.tables))
+print(path.name, 'paragraphs=',len(DOC.paragraphs),'tables=',len(DOC.tables),'figures=',FIGURE_NUMBER)

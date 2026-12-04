@@ -1,0 +1,70 @@
+{
+  "study_workflow": {
+    "source": [
+      "config.json",
+      "train.py",
+      "fem_reference.py"
+    ],
+    "meaning": "Schematic of the implemented procedure, not a new numerical experiment. The fixed centroid partition yields 500 validation and 2000 test points."
+  },
+  "mesh_sampling_detail": {
+    "source": [
+      "reference/phase.npy",
+      "reference/gauss2x2.npz",
+      "results/evaluation_split.npz"
+    ],
+    "meaning": "Actual quadrilateral cells, 2x2 Gauss points and fixed centroid split. Both methods use the same locations; not a Gauss-location ablation."
+  },
+  "loss_components": {
+    "source": [
+      "results/paired_final/{variant}_seed0/history.jsonl"
+    ],
+    "meaning": "Seed 0 chosen by index in advance. Adam only. Raw loss scales differ between methods; curve heights across columns do not measure comparative accuracy. Energy minima need not be zero."
+  },
+  "component_seed_pairs": {
+    "source": [
+      "results/paired_final/*/evaluation/metrics.json"
+    ],
+    "meaning": "Held-out test, all five matched seeds and all eight direct outputs. Each line links the same seed; no favorable-field or seed exclusion."
+  },
+  "regional_improvement": {
+    "source": [
+      "results/paired_final/comparison/summary.json"
+    ],
+    "meaning": "100*(legacy mean-full mean)/legacy mean, per field and region. Negative cells indicate worsening. Symmetric diverging scale; no clipped cells. Component-group metrics are different quantities."
+  },
+  "interface_signed_difference": {
+    "source": [
+      "results/paired_final/*/evaluation/centroids_predictions.npz",
+      "reference/phase.npy"
+    ],
+    "meaning": "Signed difference of the five-seed mean field in the material bounding box expanded by 2h. Per-field common symmetric limits; black segments are actual pixel interfaces. Full centroids include validation positions."
+  },
+  "seed_spatial_variability": {
+    "source": [
+      "results/paired_final/*/evaluation/centroids_predictions.npz"
+    ],
+    "meaning": "Pointwise sample standard deviation across all five seeds for ux,T,sxy,qy. Common scale per field. Not FEM error, confidence interval, or calibrated predictive uncertainty."
+  },
+  "fem_prediction_scatter": {
+    "source": [
+      "results/paired_final/*/evaluation/centroids_predictions.npz",
+      "results/evaluation_split.npz"
+    ],
+    "meaning": "2000 held-out coordinates per panel. Red=legacy, blue=full, black=identity. Five-seed mean predictions, not per-seed test scores; each panel has identical x/y limits and no regression fit."
+  },
+  "constitutive_consistency": {
+    "source": [
+      "results/paired_final/*/evaluation/centroids_predictions.npz"
+    ],
+    "meaning": "At each point: sqrt(mean_seed(sum_components((direct-derived)^2))). Stress uses unweighted xx,yy,xy component norm, not tensor Frobenius norm. Separate test RMS values are exported to figure_diagnostics.json."
+  },
+  "cost_and_restoration": {
+    "source": [
+      "results/study_summary.json",
+      "results/paired_final/*/validation_history.jsonl",
+      "results/paired_final/*/status.json"
+    ],
+    "meaning": "Left: same-seed pairs, final test score vs accumulated time. Right: last raw validation record vs selected validation score, on a log scale. Time includes evaluation/checkpoints and excludes documented full_seed0 replay/downtime; not a controlled hardware speed benchmark."
+  }
+}

@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "report_pages": 17,
+  "report_pages": 23,
   "rendered_and_visually_reviewed_pages": [
     1,
     2,
@@ -18,15 +18,21 @@
     14,
     15,
     16,
-    17
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
   ],
   "report_renderer": "Microsoft Word COM ExportAsFixedFormat -> PyMuPDF PNG at 120 dpi",
   "renderer_fallback_reason": "Bundled render_docx.py attempted; LibreOffice soffice.exe unavailable on Windows PATH. No LibreOffice installed or substituted.",
   "native_word_equations": 9,
-  "figures": 10,
+  "figures": 20,
   "report_tables": 22,
-  "report_docx_sha256": "9778f1f137df2db39e8aaa5b1092bc4c77128702953249071af520a46b7d7db5",
-  "report_pdf_sha256": "486921095ea42e4ef3260135de8bddb16fc9c8ac5f1c8e38c90dc109143ad5d6",
+  "report_docx_sha256": "7c5d59840b9626b3cd4c699bafdee6906cc69e38b8d6758b291842f12216796d",
+  "report_pdf_sha256": "4840100b74807c6e28c949ed6e1a90b2af0259706d79c7c82a1559f89fcb966d",
   "unit_tests": {
     "command": "python -m unittest test_science test_early_stopping test_checkpoint_io -v",
     "passed": 10,
@@ -48,5 +54,45 @@
     "private_original_documents_ignored": true,
     "training_intermediate_checkpoints_ignored": true
   },
-  "note": "Native OMML fractions, radicals, subscripts, integrals and Korean glyphs visually checked. Full field panels and paired differences use shared color ranges; directly comparable derived-field bar panels share y limits."
+  "note": "All 23 rendered PDF pages visually reviewed. Native OMML, Korean text, tables, captions, shared scales and legends checked. No blank/orphan explanation pages. Additional plot provenance and interpretations included.",
+  "updated_at": "2026-12-04T09:48:34.741085+09:00",
+  "figure_expansion": {
+    "passed": true,
+    "new_figures": 10,
+    "all_20_pngs_identical_to_notebook_reproduction": true,
+    "notebook_inline_figures": 20,
+    "figure_index_matches_report_order": true,
+    "captions_sequential": true,
+    "source_models_and_primary_results_unchanged": true,
+    "diagnostics_identical_to_notebook_recomputation": true,
+    "checks_in_generator": [
+      "paired field means equal published summary",
+      "direct-derived RMS independently recomputed by per-seed vector norms",
+      "last validation record matches last L-BFGS mechanical update",
+      "all recorded seed-0 loss terms finite and positive"
+    ],
+    "figure_sha256": {
+      "component_seed_pairs.png": "f32982aad972056a2d7b7ec57476dc44f3739dadc11cef73ea1dd5148ae689d2",
+      "constitutive_consistency.png": "4c2c88fe7f88518122b502f4e4f2ddf503f0b903554f72604fe74c41fd157a2c",
+      "cost_and_restoration.png": "ea1c2447c0b52712ff4a2ca066b8344f7a1f0a2f7118a76d98c48134f5fd4c71",
+      "direct_vs_derived.png": "287db0009c6a629b3f96da935c83aec80509d1291198b5ce6b40d3879bd148df",
+      "fem_prediction_scatter.png": "51e410027afd3fb414520d04e87f18505e0f703fc7e5c6c002688573df2859e6",
+      "fields_displacement.png": "5de68610c9dec1f0c231716587bbacf417a597d5456af5960e31f233e39b1dc3",
+      "fields_heat_flux.png": "dc4e7f6d77db6458480f439898e7ec27fc921cbe43a170bfdf11ef7814a91b7f",
+      "fields_normal_stress.png": "70ec241ac9fb5688441300da6116f9712706db4bd38be7cfb0a48212776c1e02",
+      "fields_shear_temperature.png": "36165ab24fe4fa2d1ce7375392e4bab9f4cd34d3c6a774ba3919f8798b2a8a07",
+      "geometry_and_split.png": "65e892584bad31ef82f53b2c8a69b700829564451cf23e1bf6ccba2374d51b0e",
+      "interface_signed_difference.png": "b0f8c8f8bbd5262e2b34e1a9c7addab375e08fafc2d166c14a926363f45f50db",
+      "loss_components.png": "9c53c027b7412f6e73ae4f6664da7221d362f56e253245e7e167897d13da64b0",
+      "mesh_sampling_detail.png": "fc12291f5c40a6ef05e8295f2967837ffd6839d6075451bb433aea735c392eeb",
+      "profiles_mechanical.png": "99239825a200b8b06f001508666ff15a24586ea10656974aa1f6649f459bf7b9",
+      "profiles_remaining.png": "dccbc47cce02d2d7569bdbc0aabad312cd76bddeb40c24bc7dc772038c5f63fa",
+      "regional_improvement.png": "649c802562fa14abb1d0e3b4b60276e640de5826c9ca9d186eda17dd06669c57",
+      "seed_spatial_variability.png": "0b4aede70e6cce62c988a8c72334020a2b56b2ea0733bbf737e4bd84dad7540f",
+      "study_workflow.png": "0e25ceb7deb674fbb30d9c498bc87db56a591ef7e4d0bab36a99f1a6a23094dc",
+      "test_group_comparison.png": "e85960c472052d3d79e9a28b88e1fcd5618bd84fa9f75ca65edfa9f39d648208",
+      "validation_convergence.png": "70e4353de8e2e48f84e62465737e5dbf652569750faf1bc3cea26e014ef489db"
+    }
+  },
+  "test_scope": "Previously passed scientific and CUDA workflow tests retained; this figure/document-only revision re-executed the full notebook from git-index-only files. Training and physics code are unchanged."
 }

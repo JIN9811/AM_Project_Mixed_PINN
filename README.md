@@ -4,6 +4,8 @@
 
 [한국어 최종 보고서 PDF](reports/Mixed_PINN_Final_Report_KO.pdf) · [Word](reports/Mixed_PINN_Final_Report_KO.docx) · [재현 Notebook](Reproduce_Comparison.ipynb) · [구현 설명](IMPLEMENTATION_KO.txt)
 
+보고서 그림 보강판은 **23쪽, 그림 20종**이다. [그림 목록과 해석 범위](figures/INDEX.md)에서 개별 PNG와 벡터 PDF를 확인할 수 있다. 해석 흐름·표본점 배치, 손실 항 수렴, seed별 대응, 영역별 개선율, 계면 확대, 장의 반복성, FEM 산점도, 출력 간 일치도, 시간·체크포인트 복원을 추가했다. 기존 학습 결과를 사용했으며 모델과 주 평가 지표는 변경하지 않았다.
+
 ## 최종 결과
 
 모델 선택에 쓰지 않은 요소 중심 **2,000점**, seed 0–4의 평균 ± 표본 표준편차. 퍼센트는 FEM에 대한 그룹 상대 L²이며 마지막 행은 네 그룹의 동일 비중 평균이다.
@@ -17,6 +19,8 @@
 | **그룹 평균** | **3.947 ± 0.304** | **3.136 ± 0.138** | **20.55** |
 
 직접 출력 `qy`는 평균적으로 **1.01% 악화**했다. 계면 띠의 그룹 평균 감소율도 **8.69%**에 그쳤다. 모든 성분·위치가 개선됐다는 결과가 아니다. 직접 출력 8개와 구성식 유도값 5개를 모두 [전체 CSV](results/paired_final/comparison/summary.csv)에 보존했다.
+
+추가 진단에서 `qy`는 대응 seed 5개 중 1개에서만 개선되었다. 시험점에서 직접 출력과 유도값의 불일치 RMS 평균은 열유속에서 47.62% 감소했지만 응력에서는 15.01% 증가했다. 이는 FEM 정확도와 별도의 구성식 일치도이며, 정의와 계산값은 [그림 목록](figures/INDEX.md) 및 [진단 JSON](results/figure_diagnostics.json)에 있다.
 
 ![시험 지표](figures/test_group_comparison.png)
 
@@ -34,7 +38,7 @@ python -m pip install -r requirements.txt
 python -m ipykernel install --user --name mixed-pinn --display-name "Mixed PINN"
 ```
 
-`Reproduce_Comparison.ipynb`를 이 환경의 Jupyter에서 열고 저장소 루트를 작업 경로로 사용하여 전체 셀을 실행한다. Notebook은 10개 모델을 다시 추론하고, 시험 지표를 독립 검산하며, 10개 그림을 다시 그린다. `RUN_GPU_TRAINING=False`가 기본값이다.
+`Reproduce_Comparison.ipynb`를 이 환경의 Jupyter에서 열고 저장소 루트를 작업 경로로 사용하여 전체 셀을 실행한다. Notebook은 10개 모델을 다시 추론하고, 시험 지표를 독립 검산하며, 20개 그림을 다시 그린다. `RUN_GPU_TRAINING=False`가 기본값이다.
 
 그림만 다시 만들려면:
 
@@ -93,7 +97,7 @@ Windows 보조 실행기: `./RUN.ps1 -Action status` 또는 `-Action queue|resum
 | `source/` | 원본 CP와 저자 MIT 라이선스 |
 | `results/paired_final/` | 10개 최종 가중치·예측·지표·구조화된 이력 |
 | `results/study_summary.json` | 최종 그룹·시간·seed 요약 |
-| `figures/` | 실제 배열에서 만든 PNG / 벡터 PDF |
+| `figures/` | 해석 절차도와 실제 배열·이력에서 만든 PNG / 벡터 PDF 20종 |
 | `reports/` | 한국어 Word / PDF 및 렌더링 안내 |
 | `validation/` | 독립 검산 및 재현 확인 기록 |
 | `runs/` | 로컬 전용 중간 체크포인트와 원시 실행 로그 |
@@ -113,4 +117,4 @@ python build_report.py     # python-docx 필요; Word 생성
 
 CP 데이터: [phyml4e/PINNs — Elasticity/CP.txt](https://github.com/phyml4e/PINNs/blob/main/Elasticity/CP.txt), [원 저자 MIT 고지](source/AUTHORS_LICENSE). CP의 0.5/1.0 값은 phase 복원에만 사용하고 계산 물성은 0.3/1.0으로 대응시켰다. 기존 코드: [AM_Project_Reproduce](https://github.com/JIN9811/AM_Project_Reproduce).
 
-프로젝트 코드는 [MIT](LICENSE)이다. 그림은 모두 본 계산 결과이며 원논문 figure를 전재하지 않았다. 개인 경로, 전달받은 원문 문서, 인증정보와 중간 가중치는 공개하지 않는다.
+프로젝트 코드는 [MIT](LICENSE)이다. 수치 그림은 본 계산 결과·학습 이력으로 만들었으며 절차도는 실제 구현을 도식화했다. 원논문 figure를 전재하지 않았다. 개인 경로, 전달받은 원문 문서, 인증정보와 중간 가중치는 공개하지 않는다.

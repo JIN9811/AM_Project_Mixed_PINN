@@ -320,6 +320,8 @@ def make_figures():
                  common_scales='For each field: common FEM/legacy/full range; common absolute-error range for the two methods. No clipping or amplitude rescaling.',
                  central_line='Actual centroid column x/L=0.49',bands='One sample standard deviation of the five fields, not a confidence interval.',
                  population='Full-field and profile figures use all 2500 centroids; primary metric tables use only 2000 held-out centroids.'))
+    from extended_figures import make_extended_figures
+    make_extended_figures(ROOT)
     print('Publication figures written:',len(list(FIGURES.glob('*.png'))))
 
 

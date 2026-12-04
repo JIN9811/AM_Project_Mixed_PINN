@@ -34,7 +34,7 @@ def main():
     nbformat.write(nb,ROOT/'Reproduce_Comparison.ipynb')
     result=dict(passed=True,code_cells_executed=count,execution_seconds=time.perf_counter()-start,
                 files_only_from_git_index=True,local_runs_directory_absent=True,local_validation_file_absent=True,
-                result='All 10 published models re-inferred on CPU; held-out metrics independently recomputed; all 10 figures redrawn.',
+                result='All 10 published models re-inferred on CPU; held-out metrics independently recomputed; all 20 figures redrawn.',
                 notebook_sha256=hashlib.sha256((ROOT/'Reproduce_Comparison.ipynb').read_bytes()).hexdigest())
     (ROOT/'validation/notebook_checks.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     print(json.dumps(result,indent=2))
