@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/JIN9811/AM_Project_Reproduce",
+  "relative_source_sha256": {
+    "results/fem_circle_n50/solution.npz": "5faccda2b50f0fcedd80fc22a3d4eaad3bd7e8defe48716c3a4631afdeee2cfb",
+    "results/fem_circle_n100/solution.npz": "621c5ab0b6783e4b0b0c8e18e9125ee63e4d92b36f91d5885f99d59549063db9",
+    "harandi/fem.py": "138a6606bc602d0251cf36dc7a984364a1e602e64b92f5a6705f53f9d889e08f",
+    "harandi/physics.py": "2a44f1286ba06e9b3b12354520788f3059c4a0af0cae80f52ba8a1c9a6911ed2",
+    "standalone_report/comparison_plots.py": "93bcc745cc6682aeac184e2813f7a970944fffe0216bcc7f816c4e365dbd5a81"
+  },
+  "mesh_n": [
+    50,
+    100
+  ],
+  "coefficient_mode": "sharp",
+  "geometry": "circle: center=(0.6,0.35), radius=0.15",
+  "recovery": "DQ0 cell averages -> area-weighted nodal mean across all materials -> bilinear Q1 interpolation",
+  "current_report": "Earlier standalone English chapter uses ux,sxx,T,qx at x/L=0.5; not sxy or qy",
+  "old_circle_plot_ranges": {
+    "ux": [
+      -0.012,
+      0.244
+    ],
+    "sxx": [
+      -1.32,
+      0.065
+    ],
+    "T": [
+      -0.025,
+      0.525
+    ],
+    "qx": [
+      -0.05,
+      1.05
+    ]
+  }
+}

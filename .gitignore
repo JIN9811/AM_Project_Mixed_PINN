@@ -31,3 +31,4 @@ reports/render_qa/
 reports/renderer_diagnostic.txt
 validation/clean_checkout/
 validation/*_local.json
+diagnostics/fem_spikes/cache/
